@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In - CustomCrafter</title>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    .auth-buttons {
+      margin-top: 2rem;
+    }
+    .auth-buttons button {
+      margin: 0 0.5rem;
+      padding: 10px 22px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+
+
+  <!-- ✅ CLERK (NETWORK-SAFE CDN) -->
+
+<script
+  src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@4/dist/clerk.browser.js"
+  data-clerk-publishable-key="pk_test_dXAtd3Jlbi05OS5jbGVyay5hY2NvdW50cy5kZXYk"
+  defer
+></script>
+  
+
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <h1 class="logo">CustomCrafter</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart 🛒</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container" style="padding:4rem 1rem; text-align:center;">
+    <h2>Sign in to CustomCrafter</h2>
+    <p>Please sign in to access protected features.</p>
+
+    <div class="auth-buttons">
+      <button id="signinBtn" class="btn">Sign In</button>
+      <button
+        id="signoutBtn"
+        class="btn"
+        style="background:#6c757d; display:none;"
+      >
+        Sign Out
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2025 CustomCrafter. All rights reserved.</p>
+  </footer>
+
+  <!-- ✅ CLERK LOGIC -->
+  <script>
+    window.addEventListener("load", async () => {
+
+      // Wait a short time for the Clerk script to initialize (handles network/async timing)
+      const waitForClerk = async (timeout = 3000) => {
+        const start = Date.now();
+        while (!window.Clerk && Date.now() - start < timeout) {
+          await new Promise(r => setTimeout(r, 200));
+        }
+        return !!window.Clerk;
+      };
+
+      const clerkAvailable = await waitForClerk(3000);
+      if (!clerkAvailable) {
+        console.error("❌ Clerk failed to load — check network or publishable key");
+        return;
+      }
+
+      await Clerk.load();
+      console.log("✅ Clerk loaded successfully");
+
+      const signInBtn = document.getElementById("signinBtn");
+      const signOutBtn = document.getElementById("signoutBtn");
+
+      // Check login status
+      if (Clerk.user) {
+        signInBtn.style.display = "none";
+        signOutBtn.style.display = "inline-block";
+      } else {
+        signInBtn.style.display = "inline-block";
+        signOutBtn.style.display = "none";
+      }
+// Sign In
+        signInBtn.onclick = () => {
+          Clerk.redirectToSignIn({
+            forceRedirectUrl: "contact.html",
+          });
+        };
+
+        // Sign Out
+        signOutBtn.onclick = () => {
+          Clerk.redirectToSignOut({
+            redirectUrl: "index.html",
+          });
+        };
+
+
+    });
+  </script>
+
+</body>
+</html>

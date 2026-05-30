@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - CustomCrafter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-content container">
+      <h1 class="logo">CustomCrafter</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart 🛒</a>
+        <a href="contact.html" class="active">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contact Section -->
+  <section class="contact container">
+    <button onclick="window.history.back()" class="back-btn" aria-label="Go back">
+      ← Back
+    </button>
+
+    <h3>Contact Us</h3>
+    <p>We’d love to hear from you! Share your ideas or inquiries below.</p>
+
+    <div id="authPrompt" style="margin-bottom:1rem;">
+      <p>Please <a href="login.html" class="btn">sign in</a> to send us a message.</p>
+    </div>
+
+    <form id="contactForm" style="display:none;">
+      <input type="text" id="name" placeholder="Your Name" required>
+      <input type="email" id="email" placeholder="Your Email" required>
+      <textarea id="message" placeholder="Your Message" rows="5" required></textarea>
+      <button type="submit" class="btn">Send Message</button>
+    </form>
+
+    <p id="formResponse"></p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2025 CustomCrafter. All rights reserved.</p>
+  </footer>
+
+ <script type="module">
+  import { Clerk } from "https://unpkg.com/@clerk/clerk-js@latest/dist/clerk.browser.js";
+
+  // 🔑 PUT YOUR ACTUAL KEY HERE
+  const publishableKey = "pk_test_XXXXXXXXXXXXXXXXXXXXXXXX";
+
+  const clerk = new Clerk(publishableKey);
+
+  const authPrompt = document.getElementById("authPrompt");
+  const contactForm = document.getElementById("contactForm");
+  const responseEl = document.getElementById("formResponse");
+
+  async function init() {
+    // 🔑 IMPORTANT: wait for Clerk to load
+    await clerk.load();
+
+    if (clerk.user) {
+      // User signed in
+      authPrompt.style.display = "none";
+      contactForm.style.display = "block";
+    } else {
+      // User signed out
+      authPrompt.style.display = "block";
+      contactForm.style.display = "none";
+    }
+  }
+
+  init();
+
+  contactForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const message = document.getElementById("message").value.trim();
+
+    if (!name || !email || !message) {
+      responseEl.textContent = "Please fill in all fields.";
+      responseEl.style.color = "red";
+      return;
+    }
+
+    if (!clerk.user) {
+      await clerk.redirectToSignIn({
+        afterSignInUrl: window.location.href,
+      });
+      return;
+    }
+
+    try {
+      const token = await clerk.session.getToken();
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name, email, message }),
+      });
+
+      const data = await response.json();
+
+      responseEl.textContent = data.msg || "Message sent successfully!";
+      responseEl.style.color = "green";
+      contactForm.reset();
+    } catch (err) {
+      console.error(err);
+      responseEl.textContent = "Error sending message.";
+      responseEl.style.color = "red";
+    }
+  });
+</script>
+
+</body>
+</html>

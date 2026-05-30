@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details - CustomCrafter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <h1 class="logo">CustomCrafter</h1>
+      <nav>
+        <a href="index.html#home">Home</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#products">Products</a>
+        <a href="cart.html">Cart 🛒</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Product Details Section -->
+  <section class="container product-details">
+    <button onclick="window.history.back()" class="back-btn" aria-label="Go back">
+      ← Back
+    </button>
+
+    <div class="product-content">
+      <img id="productImg" src="" alt="Product Image" class="product-image" />
+      <div class="product-info">
+        <h2 id="productName"></h2>
+        <p id="productPrice"></p>
+        <div class="product-actions">
+          <button id="addToCart" class="btn">Add to Cart</button>
+          <button id="buyNow" class="btn">Buy Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2025 CustomCrafter. All rights reserved.</p>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // Get product details from URL
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name");
+    const price = params.get("price");
+    const img = params.get("img");
+
+    // Display product details
+    document.getElementById("productImg").src = img;
+    document.getElementById("productName").innerText = name;
+    document.getElementById("productPrice").innerText = "₹" + price;
+
+    // Load or create cart
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // Add to Cart
+    document.getElementById("addToCart").addEventListener("click", () => {
+      cart.push({ name, price: parseInt(price), img });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(name + " added to cart!");
+    });
+
+    // Buy Now
+    document.getElementById("buyNow").addEventListener("click", () => {
+      cart = [{ name, price: parseInt(price), img }];
+      localStorage.setItem("cart", JSON.stringify(cart));
+      window.location.href = "checkout.html"; // Redirect to checkout page
+    });
+  </script>
+</body>
+</html>

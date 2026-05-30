@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Cart - CustomCrafter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <h1 class="logo">CustomCrafter</h1>
+      <nav>
+        <a href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Cart Section -->
+  <section class="cart container">
+    <button onclick="window.history.back()" class="back-btn" aria-label="Go back">← Back</button>
+
+    <h2>Your Cart</h2>
+    <p class="cart-subtext">Review your selected items before checkout.</p>
+
+    <div class="cart-table-wrapper">
+      <table id="cartTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Price (₹)</th>
+            <th>Quantity</th>
+            <th>Subtotal (₹)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="cart-summary">
+      <h3>Total: ₹<span id="cartTotal">0</span></h3>
+      <a href="checkout.html" class="btn checkout-btn">Proceed to Checkout</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2025 CustomCrafter. All rights reserved.</p>
+  </footer>
+
+  <!-- Script -->
+  <script>
+  // Load cart items from localStorage
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  const tableBody = document.querySelector("#cartTable tbody");
+  const totalEl = document.getElementById("cartTotal");
+
+  // Ensure every cart item has quantity >= 1
+  cart = cart.map(item => ({
+    ...item,
+    quantity: item.quantity && item.quantity > 0 ? item.quantity : 1
+  }));
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  function updateCart() {
+    tableBody.innerHTML = "";
+    let total = 0;
+
+    if (cart.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" style="text-align:center;">Your cart is empty</td>
+        </tr>
+      `;
+      totalEl.textContent = "0";
+      return;
+    }
+
+    cart.forEach((item, index) => {
+      const subtotal = item.price * item.quantity;
+      total += subtotal;
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${item.name}</td>
+        <td>${item.price}</td>
+        <td>
+          <input 
+            type="number" 
+            min="1" 
+            value="${item.quantity}" 
+            class="qty-input" 
+            data-index="${index}"
+          >
+        </td>
+        <td>${subtotal}</td>
+        <td>
+          <button class="remove-btn" data-index="${index}">Remove</button>
+        </td>
+      `;
+
+      tableBody.appendChild(row);
+    });
+
+    totalEl.textContent = total;
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }
+
+  // Remove item
+  document.addEventListener("click", (e) => {
+    if (e.target.classList.contains("remove-btn")) {
+      const index = e.target.dataset.index;
+      cart.splice(index, 1);
+      updateCart();
+    }
+  });
+
+  // Change quantity
+  document.addEventListener("change", (e) => {
+    if (e.target.classList.contains("qty-input")) {
+      const index = e.target.dataset.index;
+      let newQty = parseInt(e.target.value);
+
+      if (isNaN(newQty) || newQty < 1) {
+        newQty = 1;
+        e.target.value = 1;
+      }
+
+      cart[index].quantity = newQty;
+      updateCart();
+    }
+  });
+
+  updateCart();
+</script>
+</body>
+</html>
